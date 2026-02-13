@@ -1,3 +1,4 @@
+
 # Big Data Experiments as Data Pipelines
 # This script provides a complete framework for reproducible large-scale experimentation
 # Authors should modify and extend the code to meet their specific needs
@@ -228,6 +229,17 @@ user = (
 # converted: any purchase > 0
 user["converted"] = (user["post_purchases"] > 0).astype(int)
 
+ret = (
+    logs.groupby("user_id", as_index=False)
+    .agg(days_active=("active", "sum"))
+)
+
+# Merge into analysis-ready user table
+user = user.merge(ret, on="user_id", how="left")
+
+# retained_any = 1 if days_active >= 1 else 0
+user["retained_any"] = (user["days_active"] >= 1).astype(int)
+
 user.to_csv("data/processed/analysis_dataset.csv", index=False)
 logging.info("Saved: data/processed/analysis_dataset.csv")
 
@@ -273,6 +285,10 @@ logging.info("Estimating treatment effects (ATE)")
 ate_converted = user.loc[user["treat"] == 1, "converted"].mean() - user.loc[user["treat"] == 0, "converted"].mean()
 ate_purchases = user.loc[user["treat"] == 1, "post_purchases"].mean() - user.loc[user["treat"] == 0, "post_purchases"].mean()
 ate_clicks    = user.loc[user["treat"] == 1, "post_clicks"].mean() - user.loc[user["treat"] == 0, "post_clicks"].mean()
+ate_days_active = user.loc[user["treat"] == 1, "days_active"].mean() - user.loc[user["treat"] == 0, "days_active"].mean()
+ate_retained_any = user.loc[user["treat"] == 1, "retained_any"].mean() - user.loc[user["treat"] == 0, "retained_any"].mean()
+
+
 
 ate_simple = pd.DataFrame({
     "outcome": ["converted", "post_purchases", "post_clicks"],
@@ -292,8 +308,21 @@ fit_pur = smf.ols(
     data=user
 ).fit(cov_type="cluster", cov_kwds={"groups": user["cluster_id"]})
 
+fit_days = smf.ols(
+    "days_active ~ treat + baseline_activity + pre_metric + C(block)",
+    data=user
+).fit(cov_type="cluster", cov_kwds={"groups": user["cluster_id"]})
+
+fit_ret = smf.ols(
+    "retained_any ~ treat + baseline_activity + pre_metric + C(block)",
+    data=user
+).fit(cov_type="cluster", cov_kwds={"groups": user["cluster_id"]})
+
+
 fit_conv.summary2().tables[1].to_csv("outputs/tables/regression_converted.csv")
 fit_pur.summary2().tables[1].to_csv("outputs/tables/regression_purchases.csv")
+fit_days.summary2().tables[1].to_csv("outputs/tables/regression_retention")
+fit_ret.summary2().tables[1].to_csv("outputs/tables/regression_days.csv")
 
 ###############################################
 # STEP 7: VISUALIZATIONS (BIG DATA EXPERIMENT DIAGNOSTICS)
@@ -391,6 +420,11 @@ plt.close()
 ###############################################
 # STEP 9: SAVE ENVIRONMENT INFO
 ###############################################
+
+
+
+
+
 
 logging.info("Saving environment information")
 
