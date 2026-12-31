@@ -93,7 +93,7 @@ class EventExtraction(BaseModel):
 
     extraction_confidence: float = Field(
         default=0.2, ge=0.0, le=1.0,
-        description="Model self-rated confidence (0 to 1)."
+        description="Average probability of the generated tokens (0 to 1)."
     )
     uncertainty_flags: List[str] = Field(
         default_factory=list,
@@ -225,17 +225,29 @@ for i in range(len(docs_df)):
 
     # 2) Generate (explicit)
     with torch.no_grad():
-        generated_ids = model.generate(
+        generated = model.generate(
             input_ids=input_ids,
             attention_mask=attention_mask,
             max_new_tokens=256,
             do_sample=False,
-            temperature=0.0,
-            pad_token_id=tokenizer.eos_token_id
+            pad_token_id=tokenizer.eos_token_id,
+            output_scores=True,
+            return_dict_in_generate=True
         )
 
     # 3) Decode (explicit)
-    out_text = tokenizer.decode(generated_ids[0], skip_special_tokens=True)
+    # The model returns the prompt followed by its answer. Keep only the answer.
+    # Otherwise the parser below reads the instructions back as if they were output.
+    prompt_length = input_ids.shape[1]
+    new_token_ids = generated.sequences[0][prompt_length:]
+    out_text = tokenizer.decode(new_token_ids, skip_special_tokens=True)
+
+    # Confidence = average probability the model gave to each token it wrote.
+    # This measures how sure the model was, not whether the answer is right.
+    token_log_probs = model.compute_transition_scores(
+        generated.sequences, generated.scores, normalize_logits=True
+    )[0]
+    model_confidence = min(1.0, float(torch.exp(token_log_probs).mean()))
 
     # 4) Parse labeled key:value lines (best-effort)
     parse_ok = True
@@ -259,9 +271,13 @@ for i in range(len(docs_df)):
 
     for ln in lines:
         k, v = ln.split(":", 1)
-        k_norm = k.strip().lower()
+        # The model sometimes writes "Event Type:" instead of "event_type:". Accept both.
+        k_norm = k.strip().lower().replace(" ", "_")
         if k_norm in allowed_keys:
             kv[k_norm] = v.strip()
+            # Treat "N/A" and similar answers as missing, not as real values.
+            if kv[k_norm].lower() in {"n/a", "na", "none", "null", "unspecified"}:
+                kv[k_norm] = ""
 
     if len(kv) == 0:
         parse_ok = False
@@ -307,7 +323,7 @@ for i in range(len(docs_df)):
         geo_precision=geo_precision,
         actors=actors,
         outcome_summary=outcome_summary,
-        extraction_confidence=0.35 if parse_ok else 0.2,
+        extraction_confidence=model_confidence if parse_ok else 0.0,
         uncertainty_flags=parse_flags,
         evidence=[]
     )
@@ -347,6 +363,7 @@ extractions_df.to_csv("outputs/extractions_raw.csv", index=False)
 extractions_df["extraction_confidence"] = pd.to_numeric(extractions_df["extraction_confidence"], errors="coerce")
 
 extractions_df["flag_parse_failed"] = ~extractions_df["parse_ok"]
+extractions_df["flag_invalid_output"] = extractions_df["uncertainty_flags_json"] != "[]"
 extractions_df["flag_low_confidence"] = extractions_df["extraction_confidence"] < 0.70
 extractions_df["flag_missing_date"] = extractions_df["event_date_iso"].isna()
 extractions_df["flag_missing_country"] = extractions_df["country"].isna()
@@ -354,6 +371,7 @@ extractions_df["flag_geo_unknown"] = extractions_df["geo_precision"].isin(["unkn
 
 flag_cols = [
     "flag_parse_failed",
+    "flag_invalid_output",
     "flag_low_confidence",
     "flag_missing_date",
     "flag_missing_country",

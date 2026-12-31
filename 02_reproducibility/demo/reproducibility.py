@@ -90,12 +90,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-logging.info("platform module file: " + str(platform.__file__))
-logging.info("python executable: " + str(sys.executable))
-logging.info("python version: " + str(sys.version))
-logging.info("os/platform summary: " + str(platform.platform()))
-
-
 # Python dependency management:
 # - Create requirements.txt after everything runs:
 #     pip freeze > requirements.txt
@@ -123,6 +117,12 @@ logging.basicConfig(
     format="%(message)s",
     handlers=[logging.FileHandler("analysis_log.txt", mode="a")]
 )
+
+# Log the environment (this must come AFTER basicConfig, or nothing is written to the file)
+logging.info("platform module file: " + str(platform.__file__))
+logging.info("python executable: " + str(sys.executable))
+logging.info("python version: " + str(sys.version))
+logging.info("os/platform summary: " + str(platform.platform()))
 
 # Pipeline overview:
 #   1) Load data

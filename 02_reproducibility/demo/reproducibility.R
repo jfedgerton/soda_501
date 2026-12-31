@@ -131,6 +131,7 @@ log_info("Starting analysis pipeline")
 
 log_info("Loading education/income dataset from data/raw/education_income.csv")
 
+education_income_raw <- readr::read_csv("data/raw/education_income.csv", show_col_types = FALSE)
 
 log_info(paste("Rows loaded:", nrow(education_income_raw)))
 log_info(paste("Columns loaded:", ncol(education_income_raw)))

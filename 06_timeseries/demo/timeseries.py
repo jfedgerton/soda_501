@@ -177,4 +177,3 @@ print("- In the DGP, we *know* the errors are AR(1), so observations are depende
 print("- ACF/PACF make that dependence visible.")
 print("- Removing trend helps isolate autocorrelation in the error process.")
 print("- Separately: random splits leak time and look too good; past->future splits are the honest default.")
-``

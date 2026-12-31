@@ -11,6 +11,7 @@
 
 
 \begin{document}
+\sloppy
 \maketitle
 
 \noindent \textbf{Note on data.} This problem set uses \textbf{synthetic} (simulated) individual-level data. The goal is to practice record linkage and threshold selection---not to draw substantive inferences about real people.
@@ -29,12 +30,16 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 \end{enumerate}
 
 \section*{Conceptual Questions}
-Please write three to ten sentence explanations for each of the following questions. \textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
  
 \begin{enumerate}
 \setcounter{enumi}{1}
 
-\item Explain why deterministic (exact) matching can fail even when two datasets contain the same underlying individuals. In your answer, define the trade-off between \textbf{false matches} and \textbf{missed matches}, and explain how probabilistic matching (e.g., \texttt{fastLink}) attempts to manage that trade-off.
+\item \textbf{Two kinds of mistakes.} Look at your table from Question 8. As the cutoff goes up, you make fewer false matches and miss more true ones. Describe one study where a false match would do more damage and one where a missed match would do more damage. In this simulation the typos are random, so everyone is equally likely to have one. Explain what would change if typos were twice as common in the names of one group, and why a high overall match rate would not warn you about it.
+
+\item \textbf{Who gets lost in a bad link?} Ornstein (2025) links the names of political parties to their English translations and finds 97.6\% of the true matches overall. The rate is 100\% for Portugal and 87.0\% for Israel. Explain why a method that links names could work better for some languages than for others. If you used the linked data to compare parties across countries, what kind of mistake could this create? Then explain why spelling-based measures like the ones in this week's lab would have an even harder time with this task.
+
+\item Explain why deterministic (exact) matching can fail even when two datasets contain the same underlying individuals. In your answer, define the trade-off between \textbf{false matches} and \textbf{missed matches}, and explain how probabilistic matching (e.g., \texttt{fastLink} in R or \texttt{recordlinkage} in Python) attempts to manage that trade-off.
 
 \item Matching errors are often \textbf{not random}. Give two reasons why record linkage error might vary across individuals or groups (e.g., name commonness, transliteration, data-entry error, moving/ZIP changes). Explain one implication for social science inference if linkage quality differs systematically across groups.
 
@@ -45,51 +50,52 @@ Please write three to ten sentence explanations for each of the following questi
 Use the code in the week's code tutorial and the lecture slides to answer the following questions.\bigskip
 
   \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
-\item \textbf{Generate (or load) the synthetic data + deterministic matching.}
-Run the provided script to generate and save \texttt{dataset\_a.csv} and \texttt{dataset\_b.csv}, then load them into R.
+\item \textbf{Deterministic matching.}
+Run the provided script (R or Python). It creates \texttt{dataset\_a.csv} and \texttt{dataset\_b.csv}, then matches them exactly on \texttt{firstname}, \texttt{lastname}, \texttt{birthyear}, and \texttt{zipcode}.
 \begin{itemize}
-  \item Perform deterministic (exact) matching on \texttt{firstname}, \texttt{lastname}, \texttt{birthyear}, and \texttt{zipcode} (e.g., \texttt{merge(..., by = ...)}).
-  \item Report the number of deterministic matches and the match rate (matches divided by \texttt{nrow(df\_a)}).
+  \item Report the number of deterministic matches and the match rate (matches divided by the number of rows in \texttt{df\_a}).
   \item In 3--6 sentences, explain why the deterministic match count looks the way it does in this simulation.
 \end{itemize}
 
-\item \textbf{Probabilistic matching with \texttt{fastLink} + threshold curve.}
-Using \texttt{fastLink}, match \texttt{df\_a} and \texttt{df\_b} on \texttt{firstname}, \texttt{lastname}, \texttt{birthyear}, and \texttt{zipcode}.
+\item \textbf{Probabilistic matching + threshold curve.}
+The same script runs a probabilistic match using \texttt{fastLink} (R) or \texttt{recordlinkage} (Python).
 \begin{itemize}
-  \item Use \texttt{fastLink(..., return.all = TRUE)}.
-  \item Use \texttt{getMatches(..., threshold.match = t)} for a grid of thresholds from 0 to 1 (e.g., increments of 0.01).
-  \item Create a plot of \textbf{number of matches} vs.\ \textbf{threshold}.
-  \item In 4--6 sentences, describe how and why the curve changes as the threshold increases.
+  \item Include the plot of \textbf{number of matches} vs.\ \textbf{threshold} that the script draws.
+  \item In 4--6 sentences, describe how and why the curve changes as the threshold increases. If the curve has flat stretches and sudden drops, explain where they come from.
 \end{itemize}
 
-\item \textbf{Match quality, choosing a threshold, and interpreting posteriors.}
-Using the probabilistic matches, evaluate match quality as the threshold changes and justify a final choice.
+\item \textbf{Choose a cutoff and defend it.}
+Because the data are simulated, a match is correct when \texttt{id} is the same in both files. You would not have this in a real project. Add the lines for your language to the end of the script.
+
+\smallskip
+Python:
+\begin{verbatim}
+for t in [0.10, 0.50, 0.95]:
+    kept = posterior_df[posterior_df["posterior"] >= t]
+    print(t, len(kept), (kept["id_a"] == kept["id_b"]).sum())
+\end{verbatim}
+R:
+\begin{verbatim}
+for (t in c(0.10, 0.50, 0.95)) {
+  kept <- fl_out$posterior >= t
+  id_a <- df_a$id[fl_out$matches$inds.a[kept]]
+  id_b <- df_b$id[fl_out$matches$inds.b[kept]]
+  cat(t, sum(kept), sum(id_a == id_b), "\n")
+}
+\end{verbatim}
 \begin{itemize}
-  \item Create a low-threshold ``candidate match'' set (e.g., \texttt{threshold.match = 0.000001}) and then group matches by posterior bins (e.g., 0.0--0.1, 0.1--0.2, \dots, 0.9--1.0).
-  \item For each posterior bin, compute:
-  \begin{enumerate}
-    \item Levenshtein distance for first names (e.g., \texttt{stringdist(..., method = "lv")}),
-    \item Levenshtein distance for last names,
-    \item absolute difference in birth year.
-  \end{enumerate}
-  \item Make at least one plot that shows how these distances relate to posterior scores (e.g., boxplots of distance by posterior bin).
-  \item Based on your diagnostics, choose a threshold you would use for this dataset and defend your choice (5--8 sentences).
-  \item In your discussion, address:
-  \begin{enumerate}
-    \item how deterministic vs probabilistic matching differ in the number of matches found,
-    \item how changing the threshold affects both the number of matches and match quality,
-    \item at least two limitations or biases of each approach,
-    \item the relationship between string distance and the posterior/threshold measure.
-  \end{enumerate}
+  \item Make a small table with one row per cutoff that shows the number of matches returned, the number that are correct, the number that are false, and the number of true matches missed (rows in \texttt{df\_a} minus correct matches).
+  \item Look at the table of average string distances by posterior bin that the script prints. What does it show about the relationship between string distance and the posterior?
+  \item Choose the cutoff you would use for this dataset and defend it in 5--8 sentences. Compare it to the deterministic match, and explain how you would defend a cutoff if you did not have the true \texttt{id}.
 \end{itemize}
 
 \item \textbf{Challenge Question (Optional --- if you finish early):}
-Experiment with modelling choices in \texttt{fastLink}.
+Experiment with modelling choices in \texttt{fastLink} or \texttt{recordlinkage}.
 \begin{itemize}
   \item Try at least \textbf{two} different matching-variable sets (e.g., drop \texttt{zipcode}; or match only on names + birthyear).
-  \item Try at least \textbf{two} different string distance methods for names (see \texttt{stringdist} methods such as Jaro-Winkler vs Levenshtein).
+  \item Try at least \textbf{two} different string distance methods for names (e.g., Jaro-Winkler vs Levenshtein).
   \item For each configuration, plot the threshold--matches curve and summarize how match quality changes (5--8 sentences).
   \item Briefly discuss the implications of these modelling choices for real social-science linkage tasks (e.g., voter files, administrative records, platform data).
 \end{itemize}

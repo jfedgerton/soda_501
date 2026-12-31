@@ -11,6 +11,7 @@
 
 
 \begin{document}
+\sloppy
 \maketitle
 
 \section*{Start Off: Verifying Your Environment}
@@ -27,10 +28,14 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 \end{enumerate}
 
 \section*{Conceptual Questions}
-Please write three to ten sentence explanations for each of the following questions. \textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
  
 \begin{enumerate}
 \setcounter{enumi}{1}
+
+\item \textbf{Why better fit may not forecast better.} The national model in the tutorial is trained on only eleven elections (1976--2016). Using your results from Question 8, explain how adding a predictor can improve the fit to past elections while making the 2020 forecast worse. Would one good forecast for 2020 convince you that the new model is better? What evidence would?
+
+\item \textbf{Measuring ideology from platform data.} Barber\'{a} (2015) uses Twitter follow networks to estimate the ideology of politicians and ordinary users. State the key assumption that links who a person follows to what they believe, and describe one situation where it would fail. The data came through a platform's API. Explain what happens to this kind of research, and to anyone trying to replicate it, when the platform restricts or prices that access.
 
 \item In the social sciences, what are two advantages of collecting data via an API (instead of web scraping)? What are two limitations or risks (e.g., coverage bias, changing endpoints, rate limits, versioning, missingness)? Explain how you would document API-based data provenance so another researcher could replicate your dataset later.
 
@@ -43,7 +48,7 @@ Please write three to ten sentence explanations for each of the following questi
 Use the code in the week’s code tutorial and the lecture slides to answer the following questions.  \bigskip 
 
   \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
 \item \textbf{Create an API key and connect to the API.}
 This week you will use the \texttt{fredr} package, which requires a FRED API key.
@@ -60,38 +65,20 @@ Using the provided code (\texttt{api\_build\_model.r}), get the baseline pipelin
   \item Produce at least one baseline output showing model predictions on held-out data (e.g., 2020), such as a printed table, summary statistics, or a map.
 \end{itemize}
 
-\item \textbf{Build a better out-of-sample forecaster.}
-Starting from the baseline, improve out-of-sample performance for election results that are not used to fit the model.
+\item \textbf{Add one predictor and compare forecasts.}
+Starting from the national baseline model, add \textbf{one} new FRED series through the API.
 \begin{itemize}
-  \item Define an explicit out-of-sample design (choose one):
-    \begin{enumerate}
-      \item Hold out the most recent election year in the dataset (e.g., train on years $< 2020$, test on 2020), \emph{or}
-      \item Do a ``leave-one-election-out'' evaluation (train on all but one election year; repeat).
-    \end{enumerate}
-  \item Implement \textbf{at least two} model improvements. Examples include:
-    \begin{itemize}
-      \item adding additional FRED indicators (via the API) and justifying them,
-      \item changing the functional form (interactions, nonlinear terms),
-      \item using regularization (ridge/lasso/elastic net),
-      \item switching model families (e.g., random forest, gradient boosting),
-      \item improving feature engineering (e.g., transforms, per-capita changes),
-      \item improving how you aggregate to a prediction target (national vs state).
-    \end{itemize}
-  \item Report performance \textbf{out-of-sample} using at least one quantitative metric (e.g., MAE, RMSE) and compare it to the baseline.
-\end{itemize}
-
-\item \textbf{Communicate the comparison.}
-Provide:
-\begin{itemize}
-  \item one table that compares baseline vs improved performance (out-of-sample), and
-  \item one figure that communicates model fit or errors (e.g., predicted vs actual; error by state; time series comparison).
+  \item In one or two sentences, explain why you expect this series to help predict vote share.
+  \item Train on election years before 2020 and predict 2020, as the tutorial does.
+  \item Report \textbf{one table} with the mean absolute error (MAE) of the baseline and the new model, both in-sample (before 2020) and out-of-sample (2020).
+  \item In 4--6 sentences, interpret the comparison. A model that does worse is a perfectly good answer if you explain why.
 \end{itemize}
 \end{enumerate}
 
 \section*{Challenge Question (Optional --- if you finish early)}
 
 \begin{enumerate}
-\setcounter{enumi}{6}
+\setcounter{enumi}{8}
 
   \item \textbf{Forecast validation and ``small $n$'' in elections.}
   Defend a position (8--12 sentences): Do we have enough realized election outcomes to validate a national election forecaster?

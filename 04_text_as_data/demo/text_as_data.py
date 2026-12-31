@@ -73,9 +73,10 @@ random.seed(123)
 np.random.seed(123)
 
 # Create project folders (safe to run repeatedly)
+# NOTE: run this script from the top of the course repo (the folder that contains 04_text_as_data/)
 os.makedirs("04_text_as_data/demo/data_raw", exist_ok=True)
 os.makedirs("04_text_as_data/demo/data_processed", exist_ok=True)
-os.makedirs("04_text_as_data/demo/Week 4/figures", exist_ok=True)
+os.makedirs("04_text_as_data/demo/figures", exist_ok=True)
 os.makedirs("04_text_as_data/demo/outputs", exist_ok=True)
 os.makedirs("04_text_as_data/demo/src", exist_ok=True)
 
@@ -99,8 +100,8 @@ os.makedirs("04_text_as_data/demo/src", exist_ok=True)
 
 
 # 0.1 Paths
-archive_path = r"04_text_as_data\demo\MovieSummaries.tar.gz"
-extract_dir  = r"04_text_as_data\demo\MovieSummaries_extracted"
+archive_path = "04_text_as_data/demo/MovieSummaries.tar.gz"
+extract_dir  = "04_text_as_data/demo/MovieSummaries_extracted"
 
 os.makedirs(extract_dir, exist_ok=True)
 
@@ -271,7 +272,7 @@ print(df.head())
 print("\n--- Corpus size ---")
 print(df.shape)
 
-df.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/data_raw/week_movie_corpus.csv", index=False)
+df.to_csv("04_text_as_data/demo/data_raw/week_movie_corpus.csv", index=False)
 
 
 # -----------------------------------------------------------------------------
@@ -280,13 +281,13 @@ df.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/data_raw/week_movie_corpus.csv
 # For many "classic" text-as-data workflows, we build a document-term matrix (DTM)
 # with CountVectorizer or TF-IDF. This implicitly defines a tokenizer + vocabulary.
 
-df = pd.read_csv("Penn State/Spring 2026/SoDA 501/Week 4/data_raw/week_movie_corpus.csv")
+df = pd.read_csv("04_text_as_data/demo/data_raw/week_movie_corpus.csv")
 
-#os.makedirs("Penn State/Spring 2026/SoDA 501/Week 4/data_raw", exist_ok=True)
-#os.makedirs("Penn State/Spring 2026/SoDA 501/Week 4/data_processed", exist_ok=True)
-#os.makedirs("Penn State/Spring 2026/SoDA 501/Week 4/figures", exist_ok=True)
-#os.makedirs("Penn State/Spring 2026/SoDA 501/Week 4/outputs", exist_ok=True)
-#os.makedirs("Penn State/Spring 2026/SoDA 501/Week 4/src", exist_ok=True)
+#os.makedirs("04_text_as_data/demo/data_raw", exist_ok=True)
+#os.makedirs("04_text_as_data/demo/data_processed", exist_ok=True)
+#os.makedirs("04_text_as_data/demo/figures", exist_ok=True)
+#os.makedirs("04_text_as_data/demo/outputs", exist_ok=True)
+#os.makedirs("04_text_as_data/demo/src", exist_ok=True)
 
 vectorizer = CountVectorizer(
     lowercase=True,
@@ -310,7 +311,7 @@ top_terms = pd.DataFrame({"term": vocab[top_idx], "total_count": term_totals[top
 print("\n--- Top terms by total count ---")
 print(top_terms)
 
-top_terms.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/outputs/week_top_terms.csv", index=False)
+top_terms.to_csv("04_text_as_data/demo/outputs/week_top_terms.csv", index=False)
 
 # Generate a dictionary of word frequencies from the CountVectorizer results
 word_freqs = dict(zip(vocab, term_totals))
@@ -328,7 +329,7 @@ plt.figure(figsize=(10, 5))
 plt.imshow(wordcloud, interpolation='bilinear')
 plt.axis('off')
 plt.title("Word Cloud of Document Terms (min_df=5)", fontsize=16)
-plt.savefig("Penn State/Spring 2026/SoDA 501/Week 4/figures/wordcloud.png", dpi=200)
+plt.savefig("04_text_as_data/demo/figures/wordcloud.png", dpi=200)
 plt.show()
 
 # -----------------------------------------------------------------------------
@@ -364,7 +365,7 @@ df_lda["lda_topic_prob"] = doc_topic.max(axis=1)
 print("\n--- LDA: dominant topic counts ---")
 print(df_lda["lda_topic"].value_counts().sort_index())
 
-df_lda.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/data_processed/week_with_lda_topics.csv", index=False)
+df_lda.to_csv("04_text_as_data/demo/data_processed/week_with_lda_topics.csv", index=False)
 
 topic_counts = df_lda["lda_topic"].value_counts().sort_index()
 plt.figure(figsize=(8, 4))
@@ -373,7 +374,7 @@ plt.title("LDA: Dominant Topic Counts (Movie Plots)")
 plt.xlabel("Dominant topic")
 plt.ylabel("Number of documents")
 plt.tight_layout()
-plt.savefig("Penn State/Spring 2026/SoDA 501/Week 4/figures/week_lda_dominant_topic_counts.png", dpi=200)
+plt.savefig("04_text_as_data/demo/figures/week_lda_dominant_topic_counts.png", dpi=200)
 plt.show()
 plt.close()
 
@@ -384,7 +385,7 @@ lda_display = pyLDAvis.lda_model.prepare(
     vectorizer,
     mds='tsne'
 )
-pyLDAvis.save_html(lda_display, 'Penn State/Spring 2026/SoDA 501/Week 4/outputs/lda_visualization.html')
+pyLDAvis.save_html(lda_display, '04_text_as_data/demo/outputs/lda_visualization.html')
 
 # -----------------------------------------------------------------------------
 # Part 3: Word embedding regression (Word2Vec -> doc vectors -> Ridge regression)
@@ -453,7 +454,7 @@ print("R^2: ", round(r2, 4))
 metrics = pd.DataFrame(
     {"model": ["word2vec_ridge"], "mae": [mae], "rmse": [rmse], "r2": [r2]}
 )
-metrics.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/outputs/week_word2vec_regression_metrics.csv", index=False)
+metrics.to_csv("04_text_as_data/demo/outputs/week_word2vec_regression_metrics.csv", index=False)
 
 plt.figure(figsize=(8, 6))
 sns.regplot(x=y_test, y=y_pred, scatter_kws={'alpha':0.5}, line_kws={'color':'red'})
@@ -461,7 +462,7 @@ plt.xlabel("Actual Outcome (y_test)")
 plt.ylabel("Predicted Outcome (y_pred)")
 plt.title("Ridge Regression: Actual vs. Predicted Values")
 plt.grid(True, linestyle='--', alpha=0.6)
-plt.savefig("Penn State/Spring 2026/SoDA 501/Week 4/figures/word2vec_regression_actual_vs_predicted.png", dpi=200)
+plt.savefig("04_text_as_data/demo/figures/word2vec_regression_actual_vs_predicted.png", dpi=200)
 plt.show()
 
 words_to_plot = w2v.wv.index_to_key[:500]
@@ -477,7 +478,7 @@ for i, word in enumerate(words_to_plot[::20]): # Label every 20th word
     plt.annotate(word, xy=(embeddings_2d[i*20, 0], embeddings_2d[i*20, 1]), fontsize=9)
 
 plt.title("t-SNE Projection of Word2Vec Embeddings")
-plt.savefig("Penn State/Spring 2026/SoDA 501/Week 4/figures/word2vec_embeddings_tsne.png", dpi=200)
+plt.savefig("04_text_as_data/demo/figures/word2vec_embeddings_tsne.png", dpi=200)
 plt.show()
 
 # -----------------------------------------------------------------------------
@@ -525,8 +526,8 @@ topic_info = topic_model.get_topic_info()
 print("\n--- BERTopic: topic info (head) ---")
 print(topic_info.head(10))
 
-df_bert.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/data_processed/week_with_bertopic.csv", index=False)
-topic_info.to_csv("Penn State/Spring 2026/SoDA 501/Week 4/outputs/week_bertopic_topic_info.csv", index=False)
+df_bert.to_csv("04_text_as_data/demo/data_processed/week_with_bertopic.csv", index=False)
+topic_info.to_csv("04_text_as_data/demo/outputs/week_bertopic_topic_info.csv", index=False)
 
 topic_counts_bt = topic_info.loc[topic_info["Topic"] != -1, ["Topic", "Count"]]
 plt.figure(figsize=(8, 4))
@@ -535,15 +536,14 @@ plt.title("BERTopic: Topic Counts (Excluding Outliers)")
 plt.xlabel("Topic")
 plt.ylabel("Count")
 plt.tight_layout()
-plt.savefig("Penn State/Spring 2026/SoDA 501/Week 4/figures/week_bertopic_topic_counts.png", dpi=200)
+plt.savefig("04_text_as_data/demo/figures/week_bertopic_topic_counts.png", dpi=200)
 plt.show()
 plt.close()
 
 fig_hierarchy = topic_model.visualize_hierarchy()
 fig_hierarchy.show()
-fig_hierarchy.write_html("Penn State/Spring 2026/SoDA 501/Week 4/outputs/topic_hierarchy.html")
+fig_hierarchy.write_html("04_text_as_data/demo/outputs/topic_hierarchy.html")
 
 fig_docs = topic_model.visualize_documents(df["text"].tolist(), embeddings=embeddings)
 fig_docs.show()
-fig_docs.write_html("Penn State/Spr"
-                    "ing 2026/SoDA 501/Week 4/outputs/document_map.html")
+fig_docs.write_html("04_text_as_data/demo/outputs/document_map.html")

@@ -11,6 +11,7 @@
 
 
 \begin{document}
+\sloppy
 \maketitle
 
 \noindent \textbf{Note on data.} This problem set uses (i) a free, georeferenced remote-sensing raster downloaded in the tutorial and (ii) \textbf{synthetic} vector labels (toy buildings and roads) created for teaching. The goal is to practice spatial data workflows (CRS, vector/raster integration) and a lightweight segmentation pipeline---not to make substantive claims about real-world land use.
@@ -29,10 +30,14 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 \end{enumerate}
 
 \section*{Conceptual Questions}
-Please write three to ten sentence explanations for each of the following questions. \textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
  
 \begin{enumerate}
 \setcounter{enumi}{1}
+
+\item \textbf{The spatial unit is a choice.} In Question 7 you counted a point as exposed to a building in two ways. First it had to fall inside the building, and then it only had to fall within a buffer around it. The points and buildings never moved, but your answer did. Explain why. Then pick a social science question where people are ``exposed'' to something nearby (e.g., a polling place, a protest, a polluting plant). What distance or boundary would you use, and how would you show a reader that your finding does not depend on that choice?
+
+\item \textbf{Who decides where a city ends?} Harari (2020) uses night-time lights to trace the footprints of Indian cities. A lit pixel next to a city counts as part of it if its brightness is above a threshold of 35, and the paper repeats the analysis with thresholds of 30 and 40. Explain what happens to the number and size of cities when the threshold goes down. Harari also notes that income and brightness may be correlated. How could that distort a comparison between richer and poorer cities? Is showing that the results hold at 30 and 40 enough to convince you?
 
 \item Explain why coordinate reference systems (CRS) matter in social science GIS workflows. In your answer, describe one concrete error that can occur if layers are in mismatched CRSs (e.g., wrong distances/areas; failed spatial joins; misaligned rasterization), and explain how you would detect and fix the problem in practice.
 
@@ -45,38 +50,37 @@ Please write three to ten sentence explanations for each of the following questi
 Use the code in the week's code tutorial and the lecture slides to answer the following questions.\bigskip
 
   \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
 \item \textbf{Raster workflow: download, metadata, and windowing.}
-Using the provided Python tutorial script:
+Run the provided Python tutorial script from start to finish.
 \begin{itemize}
-  \item Download and open the georeferenced raster. Report key metadata: CRS, bounds, width/height, band count, dtype, and affine transform.
-  \item Extract a $256 \times 256$ window (patch) using \texttt{rasterio.windows.Window}. Plot the full raster and the patch.
-  \item Report the patch shape and compute its approximate bounding box in the raster CRS.
+  \item Report the key metadata the script prints: CRS, bounds, width/height, and band count. How many meters does one pixel cover on each side?
+  \item Change \texttt{win\_col\_off} and \texttt{win\_row\_off} in Part 2 to extract a different $256 \times 256$ window. Include the plot of the original patch and the plot of your new patch. Then set both values back to 100 before you move on.
   \item In 3--6 sentences, explain why windowing is useful for both spatial analysis and machine learning workflows.
 \end{itemize}
 
-\item \textbf{Vector workflow: GeoPandas, CRS transforms, and spatial join.}
+\item \textbf{Vector workflow: spatial join.}
 Using the synthetic vector geometries in the script:
 \begin{itemize}
-  \item Create the buildings GeoDataFrame (polygons) and roads GeoDataFrame (buffered line polygons), both in the raster CRS.
-  \item Transform both layers to WGS84 (\texttt{EPSG:4326}) and print the head of each transformed GeoDataFrame.
-  \item Generate random points in the patch bounds, then run a spatial join to determine which points fall within building polygons. Report the number (and share) of points that fall inside buildings.
-  \item Create one plot showing the patch extent with buildings, roads, and points overlaid (a simple matplotlib plot is fine).
+  \item Report the number (and share) of the 300 points that fall inside a building polygon.
+  \item Add the lines below right after Step 4 in Part 3. They draw a 1,000 meter buffer around each building and count the points that fall inside the buffers. Report the new number and share, and then try one other distance.
+\begin{verbatim}
+near = buildings_gdf[["building_id", "geometry"]].copy()
+near["geometry"] = near.geometry.buffer(1000)
+near_joined = gpd.sjoin(points, near, how="left", predicate="within")
+hit = near_joined["building_id"].notna()
+print(near_joined.loc[hit, "pt_id"].nunique())
+\end{verbatim}
+  \item In 2--4 sentences, explain why the buffer is drawn in the raster CRS (\texttt{EPSG:32618}) and not in WGS84 (\texttt{EPSG:4326}). What would a buffer of 1,000 mean in WGS84?
 \end{itemize}
 
-\item \textbf{Rasterization + segmentation + panoptic-style output.}
-Using the tutorial workflow:
+\item \textbf{Read the neural network output (no training on your own).}
+The script already trains the small encoder--decoder CNN and prints its results.
 \begin{itemize}
-  \item Rasterize the roads and buildings to create:
-  \begin{enumerate}
-    \item a semantic mask with classes \{0 background, 1 road, 2 building\}, and
-    \item an instance mask for buildings (IDs 1..K; 0 for not-building).
-  \end{enumerate}
-  \item Train the small encoder--decoder CNN on the patch to predict the semantic mask. Report the final training loss and pixel accuracy.
-  \item Post-process predicted building pixels using connected components to produce a ``panoptic-style'' output (stuff class + building instances). Report the number of predicted building instances.
-  \item Save (or show) a figure with three panels: raster patch, predicted semantic classes, and panoptic-style IDs.
-  \item In 6--10 sentences, discuss at least two limitations of this toy setup (e.g., synthetic labels, single-patch overfitting, no train/test split, simplistic instance extraction) and one improvement you would make to move toward a realistic remote-sensing pipeline.
+  \item Report the final training loss, the pixel accuracy, and the number of predicted building instances. Include the last three-panel figure (raster patch, predicted semantic classes, and panoptic-style IDs).
+  \item Add \texttt{print((semantic\_mask == 0).mean())} to the end of the script. This is the share of the patch that is background. Report it next to the pixel accuracy.
+  \item In 5--8 sentences, explain what these numbers together say about how well the model finds roads and buildings. Then discuss one limitation of this toy setup (e.g., synthetic labels, a single patch, no train/test split) and one improvement you would make to move toward a realistic remote-sensing pipeline.
 \end{itemize}
 
 \item \textbf{Challenge Question (Optional --- if you finish early):}

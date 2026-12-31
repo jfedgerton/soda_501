@@ -18,7 +18,7 @@ This problem set uses a corpus of \textbf{movie plot summaries} derived from a p
 
 \begin{enumerate}
 \item \textbf{Environment check (required).}  
-Submit proof that you successfully ran the full tutorial code on your machine. You may submit \emph{one} of the following:
+Submit proof that you successfully ran Parts 0 through 2 of the tutorial code (data loading, preprocessing, and LDA) on your machine. You do not need to install or run BERTopic. You may submit \emph{one} of the following:
 \begin{itemize}
   \item A screenshot or text file showing console output.
   \item A screenshot of your \texttt{figures/} directory showing generated plots with timestamps.
@@ -30,11 +30,14 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 
 \section*{Conceptual Questions}
 
-Please write three to ten sentence explanations for each of the following questions.  
-\textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
 
 \begin{enumerate}
 \setcounter{enumi}{1}
+\item \textbf{Who decides what a topic means?} LDA returns lists of words, not labels. Pick one topic from Question 6 that was easy to name and one that was hard to name. Explain what you relied on to name each one, and whether another reader given the same words would choose the same label. If you used these topics as a variable in a study, how would you convince a skeptical reader that your labels are valid?
+
+\item \textbf{Discovering versus defining categories.} Burnham et al. (2025) classify political documents into categories that the researcher writes down in advance, while LDA finds groupings without being told what to look for. Give one research question that suits each approach and explain why. Burnham et al. also argue that researchers should hesitate to rely on proprietary language models. Summarize their argument and say whether you find it convincing for your own work.
+
 \item Compare \textbf{bag-of-words} representations (e.g., a document--term matrix) to \textbf{embedding-based} representations (Word2Vec or transformer embeddings). Discuss two trade-offs involving interpretability, robustness, or downstream modeling. Give one concrete example of when you would prefer each representation in social science research.
 
 \item A text-as-data pipeline is more than a model. Describe a practical pipeline architecture for a research project that uses topic models and embeddings. In your answer, address:  
@@ -46,22 +49,30 @@ Please write three to ten sentence explanations for each of the following questi
 
 \section*{Applied Exercises}
 
-Use the code in the week’s Python tutorial and the lecture slides to answer the following questions. \textbf{You are only required to answer TWO out of the three questions below.} \bigskip
+Use the code in the week’s Python tutorial and the lecture slides to answer the following question. \bigskip
 
 \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
-\item \textbf{Topic model (LDA): tokenization $\rightarrow$ document--term matrix $\rightarrow$ topics.}
+\item \textbf{Topic model (LDA): how the number of topics changes what you find.}
 
-Using the Week Python tutorial (classic LDA section) and the movie plot corpus:
+Using the week's Python tutorial (classic LDA section) and the movie plot corpus:
 
 \begin{itemize}
-  \item Load the movie corpus (e.g., \texttt{data\_raw/week\_movie\_corpus.csv}) and create a document--term matrix using \texttt{CountVectorizer}.
-  \item Fit an LDA model with a chosen number of topics (e.g., $K=6$).
-  \item Report the top 8--12 words for each topic.
-  \item Assign each document a dominant topic and create a plot showing the number of documents per dominant topic.
-  \item In 3--8 sentences, interpret at least \textbf{two} topics and explain how preprocessing choices (e.g., stopwords, \texttt{min\_df}, token pattern) affect topic quality.
+  \item Run the LDA model as written ($K=6$), then change \texttt{n\_topics} to \textbf{one} other value of your choice and run it again. Keep everything else the same.
+  \item Report the top 10 words for each topic under both values of $K$.
+  \item Include the tutorial's plot of documents per dominant topic for both values of $K$. Save the first plot before you re-run, because the script writes to the same file name.
+  \item In 5--10 sentences, interpret at least \textbf{two} topics, describe what changed when you changed $K$ (e.g., topics that split, merged, or disappeared), and say which value you would report and why.
 \end{itemize}
+
+\end{enumerate}
+
+\section*{Optional Extensions (if you finish early)}
+
+None of the questions below are required. They are here if you want more practice with the rest of the tutorial.
+
+\begin{enumerate}
+\setcounter{enumi}{6}
 
 \item \textbf{Word embedding regression: Word2Vec $\rightarrow$ document vectors $\rightarrow$ prediction.}
 
@@ -86,7 +97,7 @@ Using the BERTopic section of the tutorial:
   \item In 3--10 sentences, compare BERTopic to LDA on this dataset. Discuss topic interpretability, sensitivity to preprocessing, and computational cost. Identify one setting where BERTopic is likely to outperform LDA and one where LDA may be preferable.
 \end{itemize}
 
-\item \textbf{In-Class Extension: Multinomial Outcome (Required for Participation).}
+\item \textbf{Multinomial Outcome.}
 
 In the tutorial, the outcome variable \texttt{y\_outcome} is binary. Extend this analysis to a \textbf{multinomial outcome} using movie genres.
 
@@ -117,7 +128,7 @@ compute confusion_matrix
 
 \noindent In 5--7 sentences, discuss how changing the outcome definition affects interpretation and model performance, even though the text representation and pipeline remain the same.
 
-\item \textbf{Challenge Question (Optional --- if you finish early).}
+\item \textbf{Transformer Embeddings.}
 
 Use transformer embeddings for prediction and compare results to the Word2Vec-based models.
 

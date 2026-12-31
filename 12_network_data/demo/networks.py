@@ -181,7 +181,7 @@ nx.draw_networkx_edges(
 nx.draw_networkx_nodes(
     G2,
     pos,
-    node_color=true_labels,
+    node_color=true_labels[list(G2.nodes())],  # match the node order in G2
     node_size=18,
     alpha=0.9
 )

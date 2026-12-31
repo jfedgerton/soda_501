@@ -29,11 +29,14 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 
 \section*{Conceptual Questions}
 
-Please write three to ten sentence explanations for each of the following questions.  
-\textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
 
 \begin{enumerate}
 \setcounter{enumi}{1}
+\item \textbf{Statistical versus practical significance.} The tutorial experiment has 100,000 users. Pick one treatment effect from the tutorial output and report its size, its standard error, and the average outcome in the control group. Is the effect large enough to matter to a platform? Is it large enough to matter to a social scientist? Explain why the two answers could differ, and why a small p-value in a very large experiment tells you little about either one.
+
+\item \textbf{When treatment spreads.} Bond et al. (2012) sent voting messages to 61 million Facebook users. People who saw the social message were 0.39\% more likely to vote than people who saw no message, and the effect also spread to their close friends. Explain why spillover is a problem for an analysis that assumes one person's treatment does not affect anyone else's outcome. If some control users were influenced by treated friends, would a simple treatment versus control comparison most likely overstate or understate the direct effect? Explain your reasoning.
+
 \item \textbf{Estimands at scale (ITT vs ``product impact'').}
 In a platform A/B test, the treatment may (i) fail to deliver to some users, (ii) deliver but users may not engage, and (iii) outcomes may be measured through fragile logs.
 \begin{itemize}
@@ -52,55 +55,35 @@ Large experiments rely on instrumentation and event logs (missing events, changi
 \end{enumerate}
 
 \section*{Applied Exercises}
-Use the code in the week’s code tutorial and the lecture slides to answer the following questions. \textbf{You are only required to answer TWO of the three questions below.} \bigskip
+Use the code in the week’s code tutorial and the lecture slides. \textbf{You are only required to answer ONE of the three questions below.} \bigskip
 
 \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
-\item \textbf{Add a retention-style outcome and estimate its ATE.}
-Extend the pipeline so that, in addition to the existing outcomes, you compute a user-level retention / activity measure.
+\item \textbf{Retention outcomes.}
+Compare two ways of measuring whether users stay active.
 \begin{itemize}
-  \item From the user-day logs, create \texttt{days\_active} = the number of days with \texttt{active == 1} for each user (ignore missing days).
-  \item Create \texttt{retained\_any} = 1 if \texttt{days\_active} $\ge 1$, else 0.
-  \item Add both outcomes to the analysis-ready dataset and estimate the ATE using:
-    \begin{enumerate}
-      \item difference in means, and
-      \item regression adjustment with \texttt{factor(block)} and cluster-robust SEs clustered at \texttt{cluster\_id}.
-    \end{enumerate}
-  \item Save your results as \texttt{outputs/tables/ate\_retention.csv}.
+  \item Use \texttt{days\_active} (the number of days with \texttt{active == 1}, ignoring missing days) and \texttt{retained\_any} (1 if \texttt{days\_active} $\ge 1$, else 0). The Python tutorial already creates both. In R, build them from the user-day logs.
+  \item Report the difference in means between treatment and control for each outcome in one small table.
+  \item In 4--6 sentences, explain which outcome tells you more about the treatment and why. Look at the control group mean of \texttt{retained\_any} before you answer.
 \end{itemize}
 
-\item \textbf{Simulate noncompliance and compare ITT vs TOT (IV).}
+\item \textbf{Noncompliance: ITT versus TOT.}
 Modify the experiment so that treatment assignment does not always translate into treatment receipt.
 \begin{itemize}
-  \item Create a variable \texttt{received} such that:
-    \begin{itemize}
-      \item all controls have \texttt{received = 0},
-      \item treated units have \texttt{received = 1} with probability $p < 1$ (choose and report your $p$),
-      \item (optional) let $p$ depend on \texttt{platform} or \texttt{baseline\_activity}.
-    \end{itemize}
-  \item Redefine the outcome generation so that the treatment effect operates through \texttt{received} rather than \texttt{treat}.
-  \item Compute:
-    \begin{enumerate}
-      \item ITT: regress the outcome on \texttt{treat} (your original approach),
-      \item TOT / LATE using IV: treat \texttt{treat} as an instrument for \texttt{received}.
-    \end{enumerate}
-  \item Report the ITT and TOT estimates side-by-side and explain (2--5 sentences) why TOT is typically larger in magnitude than ITT in your simulation.
-  \item Save your results as \texttt{outputs/tables/itt\_vs\_tot.csv}.
+  \item Create a variable \texttt{received} that is 0 for all controls and 1 for treated units with probability $p < 1$ (choose and report your $p$).
+  \item Change the outcome generation so that the treatment effect operates through \texttt{received} rather than \texttt{treat}.
+  \item Compute the ITT as the difference in means by \texttt{treat}. Then compute the TOT by dividing the ITT by the share of treated units with \texttt{received = 1}.
+  \item Report both estimates and explain (3--5 sentences) why the TOT is larger in magnitude than the ITT, and which one you would report to a policymaker.
 \end{itemize}
 
-\item \textbf{Multiple outcomes + multiple testing (BH/FDR).}
+\item \textbf{Multiple outcomes and false discoveries.}
 In big experiments, it is easy to ``find significance'' by testing many outcomes.
 \begin{itemize}
-  \item Create 10 outcome variables at the user level:
-    \begin{itemize}
-      \item 1 outcome with a real treatment effect (use one of your existing outcomes),
-      \item 9 placebo outcomes with \textbf{no} treatment effect (simulate them so they depend on baseline covariates but not \texttt{treat}).
-    \end{itemize}
-  \item For each outcome $k$, estimate the treatment effect with robust SEs and extract a p-value.
-  \item Apply Benjamini--Hochberg (BH) correction to control the false discovery rate.
-  \item Create a table with columns: outcome name, $\hat{\tau}$, p-value, BH-adjusted p-value, and an indicator for whether it is significant at $q=0.05$.
-  \item Save your results as \texttt{outputs/tables/multiple\_testing.csv}.
+  \item Take one existing outcome with a real treatment effect and add 9 placebo outcomes that are random noise (e.g., draws from a standard normal).
+  \item Test the difference in means between treatment and control for all 10 outcomes, then apply the Benjamini--Hochberg (BH) correction (e.g., \texttt{p.adjust(..., method = "BH")} in R).
+  \item Report one table with the outcome name, the estimate, the p-value, and the BH-adjusted p-value.
+  \item In 3--5 sentences, explain what the correction changed (or why it changed nothing) and why it matters how many outcomes a researcher looked at.
 \end{itemize}
 
 \end{enumerate}

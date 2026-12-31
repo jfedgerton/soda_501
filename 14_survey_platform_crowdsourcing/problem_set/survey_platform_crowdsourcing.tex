@@ -11,6 +11,7 @@
 
 
 \begin{document}
+\sloppy
 \maketitle
 
 \section*{Start Off: Verifying Your Environment}
@@ -27,10 +28,14 @@ Submit proof that you successfully ran the full tutorial code on your machine. Y
 \end{enumerate}
 
 \section*{Conceptual Questions}
-Please write three to ten sentence explanations for each of the following questions. \textbf{You are only required to answer ONE of the two questions below.} \bigskip
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.} \bigskip
  
 \begin{enumerate}
 \setcounter{enumi}{1}
+
+\item \textbf{When does screening create bias?} Compare the two versions of your cleaned data from Question 8. Which respondents disappear when you raise the speeding cutoff, and which platform do they come from? Explain how a rule that looks neutral can change who is in your sample. When would dropping fast respondents make your estimate better, and when would it make it worse? Suggest one thing you could report so that readers can judge for themselves.
+
+\item \textbf{Are they paying attention, and are they people?} Berinsky et al. (2012) asked an identical reading question on three platforms. On MTurk, 60\% of respondents answered it correctly, compared to 49\% on Polimetrix/YouGov and 46\% on SSI. What incentive do the authors point to, and does more attention mean that MTurk gives better answers about the public? Bisbee et al. (2024) had ChatGPT answer survey questions and found averages close to the ANES but less variation than real respondents. Which of the flags in Question 7 would catch a respondent who used an LLM to fill out the survey, and which would not?
 
 \item Platform-based surveys (e.g., Prolific, MTurk, convenience pools) can generate measurement error in ways that differ from traditional survey modes. Identify two plausible sources of measurement error or bias in platform data and explain how you would detect each issue using diagnostics in the survey export (e.g., duration, attention checks, missingness patterns, straightlining, duplicate IDs).
 
@@ -43,24 +48,47 @@ Please write three to ten sentence explanations for each of the following questi
 Use the code in the week's code tutorial and the lecture slides to answer the following questions.\bigskip
 
   \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
-\item \textbf{Survey export: load + inspect.}
-Using the week's survey tutorial script, load a survey export (your own export or the provided toy example).
+\item \textbf{Clean: names, types, and missing values.}
+Run the week's survey tutorial script (R or Python) from start to finish using the provided toy example.
 \begin{itemize}
-  \item Print the dataset and use \texttt{glimpse()} to inspect variable types.
-  \item Identify at least \textbf{five} variables that typically appear in platform exports (e.g., respondent ID, start/end time, duration, platform ID, consent, attention check).
-  \item Briefly note (1--3 sentences) one potential cleaning issue you see immediately (e.g., missing-value strings, type mismatches, extra header rows).
+  \item Look at the raw export and the cleaned data. Report how many respondents are missing age, gender, and party ID after cleaning, and which raw values were turned into missing values.
+  \item Write \textbf{one} cleaning step the script does not already do (e.g., turn blank platform IDs into missing values). Show the column before and after.
+  \item In 2--4 sentences, explain what would have gone wrong if \texttt{"Prefer not to say"} had been left in the age column.
 \end{itemize}
 
-\item \textbf{Cleaning: names, types, and missing values.}
-Extend the tutorial cleaning steps:
+\item \textbf{Flag: quality checks.}
+The script flags speeding, failed attention checks, high missingness, straightlining, and no consent.
 \begin{itemize}
-  \item Standardize column names (e.g., \texttt{clean\_names()}).
-  \item Parse start/end timestamps into a time class (e.g., \texttt{ymd\_hms()}).
-  \item Convert at least \textbf{two} variables from strings to appropriate types (e.g., age to numeric; duration to minutes).
-  \item Recode at least \textbf{two} platform-style missing-value strings into \texttt{NA} (e.g., \texttt{""}, \texttt{"Prefer not to say"}).
+  \item Report the one-row summary table of how many respondents are flagged by each rule. In Python, add \texttt{print(flag\_summary.T)} so that no columns are hidden.
+  \item Look closely at the straightlining flag. In 4--6 sentences, explain what it caught, whether you would use it to drop respondents from this dataset, and how you would write the survey items differently so that the check is more useful.
 \end{itemize}
+
+\item \textbf{Filter: who is left?}
+The script drops non-consent, speeders, attention failures, and high-missingness cases.
+\begin{itemize}
+  \item Report the row count \textbf{before} and \textbf{after} filtering, and the number of respondents left from each platform. You can count them from the cleaned file the script saves in \texttt{data\_processed/}.
+  \item Change the speeding cutoff from 120 seconds to 150 seconds and run the script again. Report the same counts in one small table next to the first set.
+  \item In 3--5 sentences, describe what changed and which cutoff you would defend.
+\end{itemize}
+
+\item \textbf{Challenge Question (Optional --- if you finish early):}
+Run a simple sensitivity analysis to show how results depend on quality-screening choices.
+\begin{itemize}
+  \item Choose \textbf{one} screening threshold to vary other than speeding (e.g., the missingness threshold), or combine two of them.
+  \item Recompute how many respondents are retained at \textbf{three} different threshold values.
+  \item Make a small table (and optionally a plot) summarizing how the retained sample changes.
+  \item In 3--6 sentences, explain what this implies about the credibility and robustness of platform survey inferences.
+\end{itemize}
+
+\end{enumerate}
+
+\section*{Optional Extensions}
+These are not required. They are good practice if you plan to run your own survey.\bigskip
+
+  \begin{enumerate}
+\setcounter{enumi}{9}
 
 \item \textbf{Codebook: document your data.}
 Create a codebook table (e.g., a \texttt{tibble}) with at least \textbf{10} rows, including columns:
@@ -78,38 +106,6 @@ Using the \texttt{labelled} package:
   \item Add variable labels to at least \textbf{five} variables (e.g., \texttt{var\_label()}).
   \item Create at least \textbf{one} numeric-coded variable with value labels (e.g., party ID coded as 1/2/3 with labels).
   \item Print a small excerpt showing the labeled variable(s) so it is clear that labels are attached.
-\end{itemize}
-
-\item \textbf{Quality checks: flags + summary.}
-Implement the following checks (hard-coded thresholds are fine):
-\begin{itemize}
-  \item \textbf{Speeding:} flag respondents below a chosen duration threshold (e.g., $<$ 120 seconds).
-  \item \textbf{Attention check:} flag respondents who fail an attention-check item.
-  \item \textbf{Missingness:} compute each respondent's share missing across a set of key variables and flag high-missingness cases.
-  \item \textbf{Straightlining:} flag respondents who give identical responses across multiple grid items.
-\end{itemize}
-Then:
-\begin{itemize}
-  \item Create a one-row summary table of how many respondents are flagged by each rule.
-  \item Print a table that shows \texttt{response\_id} (or equivalent) and all flags for every respondent.
-\end{itemize}
-
-\item \textbf{Analysis-ready dataset: filter + save + visualize.}
-Using your quality flags:
-\begin{itemize}
-  \item Create a filtered dataset that excludes at least \textbf{non-consent}, \textbf{speeders}, \textbf{attention-failures}, and \textbf{high-missingness} cases.
-  \item Print the row count \textbf{before} and \textbf{after} filtering.
-  \item Save the cleaned dataset to \texttt{data\_processed/week\_survey\_clean.csv}.
-  \item Save at least \textbf{two} diagnostic plots (examples: duration histogram; missingness histogram; share flagged by platform) to the \texttt{figures/} folder.
-\end{itemize}
-
-\item \textbf{Challenge Question (Optional --- if you finish early):}
-Run a simple sensitivity analysis to show how results depend on quality-screening choices.
-\begin{itemize}
-  \item Choose \textbf{one} screening threshold to vary (e.g., speeding threshold or missingness threshold).
-  \item Recompute how many respondents are retained at \textbf{three} different threshold values.
-  \item Make a small table (and optionally a plot) summarizing how the retained sample changes.
-  \item In 3--6 sentences, explain what this implies about the credibility and robustness of platform survey inferences.
 \end{itemize}
 
 \end{enumerate}

@@ -87,7 +87,7 @@ cat("\nTreatment rate:", round(mean(df_base$d), 4), "\n")
 # For each sigma_u, we will estimate:
 #   (A) Oracle model: y ~ d + x_true           (best case; uses truth)
 #   (B) Naive model:  y ~ d + x_obs            (what you do with a noisy measure)
-#   (C) Calibration:  estimate x_true ~ x_obs in a validation sample, predict x_hat,
+#   (C) Calibration:  estimate x_true ~ x_obs + d in a validation sample, predict x_hat,
 #                    then run y ~ d + x_hat
 #
 # We will also run an outcome placebo:
@@ -135,9 +135,11 @@ for (sigma_u in sigma_u_grid) {
     beta_naive_vec[r] <- coef(fit_naive)["x_obs"]
 
     # (C) Regression calibration (validation subsample):
-    #     estimate x_true ~ x_obs on validation sample, predict x_hat for all.
+    #     estimate x_true ~ x_obs + d on validation sample, predict x_hat for all.
+    #     d must be in this model. Without it, x_hat is only a rescaled x_obs, and
+    #     the coefficient on d comes out identical to the naive model.
     df_val <- df[is_validation, ]
-    fit_cal <- lm(x_true ~ x_obs, data = df_val)
+    fit_cal <- lm(x_true ~ x_obs + d, data = df_val)
     df$x_hat <- predict(fit_cal, newdata = df)
 
     fit_calibrated <- lm(y ~ d + x_hat, data = df)

@@ -9,6 +9,7 @@
 \date{}
 
 \begin{document}
+\sloppy
 \maketitle
 
 \noindent \textbf{Note on data.} This problem set uses \textbf{synthetic} (simulated) text snippets provided in the code tutorial. The goal is to practice structured extraction with LLMs, auditing, and evaluation---not to make substantive claims about real events.
@@ -45,12 +46,16 @@ Your submission must clearly demonstrate that the full pipeline ran successfully
 
 \section*{Conceptual Questions}
 
-Please write three to ten sentence explanations for each of the following questions. \textbf{You are only required to answer ONE of the two questions below.}
+Please write three to ten sentences for each question you answer. \textbf{Questions 2 and 3 are required. Then answer ONE of Questions 4 and 5.}
 
 \bigskip
 
 \begin{enumerate}
 \setcounter{enumi}{1}
+
+\item \textbf{Which errors matter most?} Look at the errors you found in your audit (Question 7). Suppose these extractions became the outcome variable in a study of where protests happen. Which error would do the most damage to the findings, and which would do the least? In your answer, explain the difference between errors that are random and errors that are more common for some places, languages, or event types.
+
+\item \textbf{Agreement is not accuracy.} Gilardi et al. (2023) report that ChatGPT agrees with itself more often than crowd workers or trained annotators agree with each other. Explain why a model can be highly consistent and still be wrong. Heseltine and Clemm von Hohenberg (2024) run GPT-4 twice and send only the disagreements to a human expert. What kind of error does this approach catch, and what kind would it miss?
 
 \item Explain why \textbf{schema-constrained} extraction (structured JSON fields with explicit missingness rules) can reduce hallucination relative to free-form summarization. Then explain one limitation: a way the model can still produce systematically wrong extractions even when it outputs ``valid'' JSON.
 
@@ -64,65 +69,41 @@ Please write three to ten sentence explanations for each of the following questi
 
 \section*{Applied Exercises}
 
-Use the code in the week’s tutorial and lecture slides to answer the following questions. \textbf{You are only required to answer TWO of the three questions below.}
+Use the code in the week’s tutorial and lecture slides to answer the following questions.
 
 \bigskip
 
 \begin{enumerate}
-\setcounter{enumi}{3}
+\setcounter{enumi}{5}
 
 \item \textbf{Run structured extraction using a free local LLM.}
 
-Starting from the provided script (\texttt{llm\_human.py}):
-
+Run the provided script (\texttt{llm\_human.py}) without changing the prompt or the \texttt{EventExtraction} schema. Report:
 \begin{itemize}
-  \item Use a \textbf{free local LLM} (Ollama or Hugging Face).
-  \item Keep the \texttt{EventExtraction} schema.
-  \item Require the model to output a single JSON object that matches the schema.
-  \item Run extraction for all documents.
-  \item Save the output table to \texttt{outputs/extractions\_raw.csv}.
-\end{itemize}
-
-Because local models are not perfectly reliable at producing valid JSON, you must:
-
-\begin{itemize}
-  \item Log the raw model output,
-  \item Report the number (or share) of parse failures (if any), and
-  \item Explain briefly how you handled invalid JSON outputs.
-\end{itemize}
-
-In your submission, report:
-\begin{itemize}
-  \item Which model you used (e.g., \texttt{llama3.1:8b}, \texttt{flan-t5-small}),
-  \item The exact prompt you used.
+  \item which model you used,
+  \item how many of the 15 documents were assigned to each \texttt{event\_type}, and
+  \item one document where the extracted record does not match the text, with one or two sentences on what went wrong.
 \end{itemize}
 
 \bigskip
 
-\item \textbf{Uncertainty flags + audit sheet (human-in-the-loop).}
+\item \textbf{Audit five documents by hand (human-in-the-loop).}
 
-Using your extracted dataset:
+Open \texttt{outputs/human\_audit\_sheet.csv}, which the script creates for you.
 
 \begin{itemize}
-  \item Create at least \textbf{four} mechanical review flags (examples: low confidence, missing date, missing country, \texttt{geo\_precision = unknown}, empty actors list, parse failure).
-  \item Create a \textbf{single audit sheet CSV} that includes:
-  \begin{enumerate}
-    \item the raw text,
-    \item the extracted fields,
-    \item the evidence quotes, and
-    \item blank columns for human corrections and failure-mode tags.
-  \end{enumerate}
-  \item Fill out the audit sheet for at least \textbf{five} documents.
-  \item For any incorrect extraction, tag a failure mode (e.g., \texttt{date\_missing}, \texttt{location\_vague}, \texttt{event\_type\_wrong}, \texttt{actor\_hallucination}, \texttt{parse\_failure}).
+  \item Choose \textbf{five} documents. Read the raw text yourself and fill in the human correction columns.
+  \item For any incorrect extraction, tag a failure mode (e.g., \texttt{date\_missing}, \texttt{location\_vague}, \texttt{event\_type\_wrong}, \texttt{actor\_hallucination}).
+  \item Report the share of audited rows marked correct and the most common failure mode.
+  \item In 4--6 sentences, describe one judgment call you had to make (a case where the right answer was not obvious) and the rule you would write down so that a second person would code it the same way.
 \end{itemize}
 
-Report two audit statistics:
-\begin{enumerate}
-  \item the share of audited rows marked correct, and
-  \item the most common failure mode (a small frequency table is sufficient).
 \end{enumerate}
 
-\bigskip
+\section*{Challenge Questions (Optional --- if you finish early)}
+
+\begin{enumerate}
+\setcounter{enumi}{7}
 
 \item \textbf{Evaluation + prompt iteration.}
 
@@ -145,13 +126,6 @@ In 6--10 sentences, defend which prompt you would use in a larger project. Your 
     \item quantitative evaluation results, and
     \item auditing considerations.
 \end{itemize}
-
-\end{enumerate}
-
-\section*{Challenge Question (Optional --- if you finish early)}
-
-\begin{enumerate}
-\setcounter{enumi}{6}
 
 \item Make the pipeline more robust to long documents or ambiguous text. Choose \textbf{ONE} option:
 

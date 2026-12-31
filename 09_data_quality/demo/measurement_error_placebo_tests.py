@@ -106,7 +106,7 @@ print("\nTreatment rate:", round(df_base["d"].mean(), 4))
 # For each sigma_u, we will estimate:
 #   (A) Oracle model: y ~ d + x_true           (best case; uses truth)
 #   (B) Naive model:  y ~ d + x_obs            (what you do with a noisy measure)
-#   (C) Calibration:  estimate x_true ~ x_obs in a validation sample, predict x_hat,
+#   (C) Calibration:  estimate x_true ~ x_obs + d in a validation sample, predict x_hat,
 #                    then run y ~ d + x_hat
 #
 # We will also run an outcome placebo:
@@ -160,11 +160,13 @@ for sigma_u in sigma_u_grid:
         beta_naive_list.append(coef_naive[2])
 
         # (C) Regression calibration (validation subsample):
-        #     estimate x_true ~ x_obs on validation sample, predict x_hat for all.
+        #     estimate x_true ~ x_obs + d on validation sample, predict x_hat for all.
+        #     d must be in this model. Without it, x_hat is only a rescaled x_obs, and
+        #     the coefficient on d comes out identical to the naive model.
         ones_val = np.ones(int(validation_share * n))
-        X_cal_val = np.column_stack([ones_val, x_obs[is_validation]])
+        X_cal_val = np.column_stack([ones_val, x_obs[is_validation], d[is_validation]])
         coef_cal, _, _, _ = np.linalg.lstsq(X_cal_val, x_true[is_validation], rcond=None)
-        x_hat = coef_cal[0] + coef_cal[1] * x_obs
+        x_hat = coef_cal[0] + coef_cal[1] * x_obs + coef_cal[2] * d
 
         X_calibrated = np.column_stack([ones, d, x_hat])
         coef_calibrated, _, _, _ = np.linalg.lstsq(X_calibrated, y, rcond=None)
